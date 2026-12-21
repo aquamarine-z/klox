@@ -24,6 +24,8 @@ object GenerateAst {
                 "Unary    : Token operator, Expr right",
                 "Variable : Token name",
                 "Assign   : Token name, Expr value",
+                "Logical  : Expr left, Token operator, Expr right",
+
             )
         );
         defineAst(
@@ -33,7 +35,8 @@ object GenerateAst {
                 "Var : Token name, Expr? initializer",
                 "Block      : List<Stmt> statements",
                 "If : Expr condition, Stmt thenBranch, Stmt? elseBranch",
-                "While : Expr condition, Stmt body"
+                "While : Expr condition, Stmt body",
+
             )
         );
     }
