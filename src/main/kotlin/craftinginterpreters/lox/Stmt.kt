@@ -8,6 +8,8 @@ abstract class Stmt {
         fun visitBlockStmt(stmt:Block) : R ;
         fun visitIfStmt(stmt:If) : R ;
         fun visitWhileStmt(stmt:While) : R ;
+        fun visitFunctionStmt(stmt:Function) : R ;
+        fun visitReturnStmt(stmt:Return) : R ;
     }
     class Expression(
         val expression : Expr, 
@@ -58,6 +60,25 @@ abstract class Stmt {
     ) : Stmt() {
     override fun <R> accept(visitor:Visitor<R>):R{
         return visitor.visitWhileStmt(this)
+        }
+
+    }
+    class Function(
+        val name : Token, 
+        val params : List<Token>, 
+        val body : List<Stmt>, 
+    ) : Stmt() {
+    override fun <R> accept(visitor:Visitor<R>):R{
+        return visitor.visitFunctionStmt(this)
+        }
+
+    }
+    class Return(
+        val keyword : Token, 
+        val expression : Expr, 
+    ) : Stmt() {
+    override fun <R> accept(visitor:Visitor<R>):R{
+        return visitor.visitReturnStmt(this)
         }
 
     }

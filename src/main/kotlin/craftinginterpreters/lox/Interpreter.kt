@@ -2,10 +2,13 @@ package io.github.aquamarinez.craftinginterpreters.lox
 
 import io.github.aquamarinez.craftinginterpreters.lox.Expr.Assign
 import io.github.aquamarinez.craftinginterpreters.lox.Expr.Logical
+import io.github.aquamarinez.craftinginterpreters.lox.Stmt.Return
 import io.github.aquamarinez.craftinginterpreters.lox.Stmt.While
 
+
 class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
-    private var environment = Environment()
+    val globals: Environment = Environment()
+    private var environment = globals
     fun interpret(statements: List<Stmt?>): Any? {
         var result: Any? = null
         try {
@@ -16,6 +19,25 @@ class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
             Lox.runtimeError(error)
         }
         return result
+    }
+
+    init {
+        globals.define("clock", object : LoxCallable {
+            override fun arity(): Int {
+                return 0
+            }
+
+            override fun call(
+                interpreter: Interpreter?,
+                arguments: MutableList<Any?>?
+            ): Any {
+                return System.currentTimeMillis().toDouble() / 1000.0
+            }
+
+            override fun toString(): String {
+                return "<native fn>"
+            }
+        })
     }
 
     private fun execute(stmt: Stmt?): Any? {
@@ -147,10 +169,39 @@ class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
         return environment[expr.name]
     }
 
+
     override fun visitAssignExpr(expr: Assign): Any? {
         val value = evaluate(expr.value)
         environment.assign(expr.name, value)
         return value
+    }
+
+    override fun visitCallExpr(expr: Expr.Call): Any? {
+        val callee = evaluate(expr.callee)
+        val arguments: MutableList<Any?> = ArrayList<Any?>()
+        for (argument in expr.arguments) {
+            arguments.add(evaluate(argument))
+        }
+        if (callee !is LoxCallable) {
+            throw RuntimeError(
+                expr.paren,
+                "Can only call functions and classes."
+            )
+        }
+
+        val function: LoxCallable = callee as LoxCallable? ?: throw RuntimeError(
+            expr.paren,
+            "Can only call functions and classes."
+        )
+        if (arguments.size != function.arity()) {
+            throw RuntimeError(
+                expr.paren, "Expected " +
+                        function.arity() + " arguments but got " +
+                        arguments.size + "."
+            )
+        }
+        return function.call(this, arguments)
+
     }
 
     private fun isEqual(a: Any?, b: Any?): Boolean {
@@ -218,6 +269,21 @@ class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
             execute(stmt.body)
         }
         return null
+    }
+
+    override fun visitFunctionStmt(stmt: Stmt.Function): Any? {
+        val newFunction = LoxFunction(
+            stmt, environment
+        )
+        environment.define(stmt.name.lexeme, newFunction)
+        return null
+    }
+
+    override fun visitReturnStmt(stmt: Return): Void? {
+        var value: Any? = null
+        value = evaluate(stmt.expression)
+
+        throw Return(value)
     }
 
     fun executeBlock(

@@ -23,8 +23,9 @@ object GenerateAst {
                 "Literal  : Any? value",
                 "Unary    : Token operator, Expr right",
                 "Variable : Token name",
+
                 "Assign   : Token name, Expr value",
-                "Logical  : Expr left, Token operator, Expr right",
+                "Call     : Expr callee, Token paren, List<Expr> arguments"
 
             )
         );
@@ -36,7 +37,8 @@ object GenerateAst {
                 "Block      : List<Stmt> statements",
                 "If : Expr condition, Stmt thenBranch, Stmt? elseBranch",
                 "While : Expr condition, Stmt body",
-
+                "Function : Token name, List<Token> params, List<Stmt> body",
+                "Return :Token keyword, Expr expression",
             )
         );
     }
