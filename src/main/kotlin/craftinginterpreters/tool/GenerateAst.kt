@@ -25,7 +25,8 @@ object GenerateAst {
                 "Variable : Token name",
 
                 "Assign   : Token name, Expr value",
-                "Call     : Expr callee, Token paren, List<Expr> arguments"
+                "Call     : Expr callee, Token paren, List<Expr> arguments",
+                "Get      : Expr `object`, Token name"
 
             )
         );
@@ -38,7 +39,8 @@ object GenerateAst {
                 "If : Expr condition, Stmt thenBranch, Stmt? elseBranch",
                 "While : Expr condition, Stmt body",
                 "Function : Token name, List<Token> params, List<Stmt> body",
-                "Return :Token keyword, Expr expression",
+                "Return :Token keyword, Expr? expression",
+                "Class : Token name, List<Stmt.Function> methods",
             )
         );
     }

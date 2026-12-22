@@ -10,6 +10,7 @@ abstract class Expr {
         fun visitVariableExpr(expr:Variable) : R ;
         fun visitAssignExpr(expr:Assign) : R ;
         fun visitCallExpr(expr:Call) : R ;
+        fun visitGetExpr(expr:Get) : R ;
     }
     class Binary(
         val left : Expr, 
@@ -80,6 +81,15 @@ abstract class Expr {
     ) : Expr() {
     override fun <R> accept(visitor:Visitor<R>):R{
         return visitor.visitCallExpr(this)
+        }
+
+    }
+    class Get(
+        val `object` : Expr,
+        val name : Token, 
+    ) : Expr() {
+    override fun <R> accept(visitor:Visitor<R>):R{
+        return visitor.visitGetExpr(this)
         }
 
     }

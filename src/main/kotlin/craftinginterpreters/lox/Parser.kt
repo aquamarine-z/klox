@@ -37,7 +37,10 @@ class Parser(private val tokens: List<Token>) {
 
     private fun declaration(): Stmt? {
         try {
-            return if (match(TokenType.VAR)) {
+
+            return if (match(TokenType.CLASS))
+                classDeclaration()
+            else if (match(TokenType.VAR)) {
                 varDeclaration()
             } else if (match(TokenType.FUN)) {
                 function("function")
@@ -61,6 +64,20 @@ class Parser(private val tokens: List<Token>) {
         consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.")
         return Stmt.Var(name, initializer)
     }
+    private fun classDeclaration(): Stmt {
+        val name = consume(TokenType.IDENTIFIER, "Expect class name.")
+        consume(TokenType.LEFT_BRACE, "Expect '{' before class body.")
+
+        val methods: MutableList<Stmt.Function?> = ArrayList<Stmt.Function?>()
+        while (!check(TokenType.RIGHT_BRACE) && !isAtEnd()) {
+            methods.add(function("method") as Stmt.Function?)
+        }
+
+        consume(TokenType.RIGHT_BRACE, "Expect '}' after class body.")
+
+        return Stmt.Class(name, methods.map { it!! })
+    }
+
 
     private fun function(kind: String): Stmt {
         val name: Token = consume(TokenType.IDENTIFIER, "Expect $kind name.")
@@ -273,7 +290,13 @@ class Parser(private val tokens: List<Token>) {
         while (true) {
             if (match(TokenType.LEFT_PAREN)) {
                 expr = finishCall(expr);
-            } else {
+            } else if(match(TokenType.DOT)){
+                val name = consume(
+                    TokenType.IDENTIFIER,
+                    "Expect property name after '.'."
+                )
+                expr = Expr.Get(expr, name)
+            }else {
                 break;
             }
         }

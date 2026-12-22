@@ -20,3 +20,6 @@ fun fib(n) {
 for (var i = 0; i < 20; i = i + 1) {
   print fib(i);
 }
+class Bagel {}
+var bagel = Bagel();
+print bagel; // Prints "Bagel instance".

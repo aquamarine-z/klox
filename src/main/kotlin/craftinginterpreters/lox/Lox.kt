@@ -48,6 +48,10 @@ class Lox {
 
 
         // Stop if there was a syntax error.
+
+        if (hadError) return null
+        val resolver = Resolver(interpreter)
+        resolver.resolve(statements.map { it!! }.toMutableList())
         if (hadError) return null
         return interpreter.interpret(statements)
 

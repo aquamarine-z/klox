@@ -9,7 +9,9 @@ import io.github.aquamarinez.craftinginterpreters.lox.Stmt.While
 class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
     val globals: Environment = Environment()
     private var environment = globals
+    private val locals: MutableMap<Expr?, Int?> = HashMap<Expr?, Int?>()
     fun interpret(statements: List<Stmt?>): Any? {
+
         var result: Any? = null
         try {
             for (statement in statements) {
@@ -40,6 +42,15 @@ class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
         })
     }
 
+    fun resolve(expr: Expr?, depth: Int) {
+        locals[expr] = depth
+    }
+    public override fun visitClassStmt(stmt: Stmt.Class): Void? {
+        environment.define(stmt.name.lexeme, null)
+        val klass: LoxClass = LoxClass(stmt.name.lexeme)
+        environment.assign(stmt.name, klass)
+        return null
+    }
     private fun execute(stmt: Stmt?): Any? {
         return stmt?.accept(this)
     }
@@ -166,13 +177,26 @@ class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
     }
 
     override fun visitVariableExpr(expr: Expr.Variable): Any? {
-        return environment[expr.name]
+        return lookUpVariable(expr.name, expr);
     }
 
+    private fun lookUpVariable(name: Token, expr: Expr?): Any? {
+        val distance = locals[expr]
+        return if (distance != null) {
+            environment.getAt(distance, name.lexeme)
+        } else {
+            globals[name]
+        }
+    }
 
     override fun visitAssignExpr(expr: Assign): Any? {
         val value = evaluate(expr.value)
-        environment.assign(expr.name, value)
+        val distance = locals[expr]
+        if (distance != null) {
+            environment.assignAt(distance, expr.name, value)
+        } else {
+            globals.assign(expr.name, value)
+        }
         return value
     }
 
@@ -202,6 +226,18 @@ class Interpreter : Expr.Visitor<Any?>, Stmt.Visitor<Any?> {
         }
         return function.call(this, arguments)
 
+    }
+
+    override fun visitGetExpr(expr: Expr.Get): Any? {
+        val obj=evaluate(expr.`object`)
+        if (obj is LoxInstance) {
+            obj.get(expr.name)
+        }
+
+        throw RuntimeError(
+            expr.name,
+            "Only instances have properties."
+        )
     }
 
     private fun isEqual(a: Any?, b: Any?): Boolean {
